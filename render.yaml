@@ -1,0 +1,60 @@
+services:
+  # ===========================================
+  # BACKEND - Web Service (Node.js + Socket.io)
+  # ===========================================
+  - type: web
+    name: skill-swap-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      # REQUIRED - Set these in Render Dashboard after deploy:
+      # - MONGO_URI
+      # - JWT_SECRET
+      # - REFRESH_TOKEN_SECRET
+      # - FRONTEND_URL (will be https://skill-swap-frontend.onrender.com)
+      # - SOCKET_IO_CORS_ORIGIN (same as FRONTEND_URL)
+      # - SENDGRID_API_KEY or SMTP_*
+      # - GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_CALLBACK_URL
+      # - GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, GITHUB_CALLBACK_URL
+      # - CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
+      # - ML_SERVICE_URL (optional)
+      # - RV_VERIFICATION_ENABLED
+      # - RV_OTP_EXPIRY_MINUTES
+      # - RATE_LIMIT_WINDOW_MS
+      # - RATE_LIMIT_MAX_REQUESTS
+
+  # ===========================================
+  # FRONTEND - Static Site (Vite + React)
+  # ===========================================
+  - type: web
+    name: skill-swap-frontend
+    runtime: static
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    pullRequestPreviewsEnabled: true
+    envVars:
+      - key: VITE_API_URL
+        # This will be updated after backend deploys
+        # Format: https://skill-swap-backend.onrender.com/api
+        value: https://skill-swap-backend.onrender.com/api
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -47,10 +47,14 @@ connectDB(process.env.MONGO_URI).catch((err) => {
 app.use(express.json());
 app.use(cookieParser());
 
-// CORS for frontend
+// CORS for frontend - supports both dev and production
+const corsOrigins = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.split(',').map(o => o.trim())
+  : ["http://localhost:5173", "http://localhost:5174"];
+
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"], // Frontend URLs (dev ports)
+    origin: corsOrigins,
     credentials: true,
   })
 );
@@ -85,10 +89,12 @@ app.use('/api/roadmaps', require('./routes/roadmapRoutes')); // Dynamic Roadmaps
 // SOCKET.IO (authenticated real-time chat)
 // ----------------------------------------------
 const server = http.createServer(app);
-const corsOrigin = process.env.SOCKET_IO_CORS_ORIGIN || 'http://localhost:5173';
+const socketCorsOrigins = process.env.SOCKET_IO_CORS_ORIGIN
+  ? process.env.SOCKET_IO_CORS_ORIGIN.split(',').map(o => o.trim())
+  : ["http://localhost:5173"];
 const io = new Server(server, {
   cors: {
-    origin: corsOrigin.split(',').map(o => o.trim()),
+    origin: socketCorsOrigins,
     methods: ["GET", "POST"],
     credentials: true
   }
@@ -120,7 +126,14 @@ app.use(errorHandler);
 // START SERVER
 // ----------------------------------------------
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost';
 
-server.listen(PORT, () => {
-  console.log(`Server (with sockets) running at http://localhost:${PORT}`);
+server.listen(PORT, HOST, () => {
+  const url = process.env.NODE_ENV === 'production' 
+    ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME || `localhost:${PORT}`}`
+    : `http://localhost:${PORT}`;
+  console.log(`Server (with sockets) running at ${url}`);
+  console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
+  console.log(`CORS Origins: ${corsOrigins.join(', ')}`);
+  console.log(`Socket CORS Origins: ${socketCorsOrigins.join(', ')}`);
 });
