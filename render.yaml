@@ -34,9 +34,8 @@ services:
   # ===========================================
   # FRONTEND - Static Site (Vite + React)
   # ===========================================
-  - type: web
+  - type: static
     name: skill-swap-frontend
-    runtime: static
     plan: free
     rootDir: frontend
     buildCommand: npm install && npm run build
