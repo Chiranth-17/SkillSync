@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import { client } from '../api/client';
 import { motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 
@@ -10,8 +10,8 @@ export default function SkillShowcase() {
     useEffect(() => {
         async function fetchFeed() {
             try {
-                const res = await axios.get('http://localhost:5000/api/user/demo-videos/feed');
-                setVideos(res.data || []);
+                const videos = await client.get('/user/demo-videos/feed');
+                setVideos(videos || []);
             } catch (err) {
                 console.error('Failed to load video feed', err);
             } finally {

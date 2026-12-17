@@ -53,7 +53,7 @@ exports.startVerification = async (req, res, next) => {
       });
     }
 
-    if (email && email.toLowerCase().trim() !== accountEmail) {
+    if (email !== undefined && (typeof email !== 'string' || email.toLowerCase().trim() !== accountEmail)) {
       return res.status(403).json({
         success: false,
         message: `Verification code can only be sent to your logged-in email (${accountEmail}).`
@@ -117,7 +117,9 @@ exports.startVerification = async (req, res, next) => {
     // 6. Generate cryptographically secure 6-digit OTP & hash it
     const otp = crypto.randomInt(100000, 1000000).toString();
     const otpHash = await bcrypt.hash(otp, 10);
-    const expiryMinutes = parseInt(process.env.BIET_OTP_EXPIRY_MINUTES || '10', 10);
+    const configuredExpiry = Number(process.env.BIET_OTP_EXPIRY_MINUTES || '10');
+    const expiryMinutes = Number.isFinite(configuredExpiry) && configuredExpiry > 0
+      ? configuredExpiry : 10;
     const otpExpiresAt = new Date(Date.now() + expiryMinutes * 60 * 1000);
     const otpSentAt = new Date();
 
@@ -131,7 +133,7 @@ exports.startVerification = async (req, res, next) => {
       expiryMinutes
     });
 
-    if (!emailResult.success) {
+    if (!emailResult.success || emailResult.skipped) {
       console.error('Failed to send BIET verification OTP email:', emailResult.error);
       return res.status(500).json({
         success: false,
@@ -181,6 +183,9 @@ exports.startVerification = async (req, res, next) => {
  */
 exports.verifyOTP = async (req, res, next) => {
   try {
+    if (process.env.BIET_VERIFICATION_ENABLED === 'false') {
+      return res.status(503).json({ success: false, message: 'BIET verification is currently disabled.' });
+    }
     const userId = req.user.id;
     const { otp } = req.body;
 
@@ -262,6 +267,9 @@ exports.verifyOTP = async (req, res, next) => {
     }
 
     const parsedUsn = parseBIETUSN(verification.usn);
+    if (!parsedUsn.valid) {
+      return res.status(400).json({ success: false, message: parsedUsn.error });
+    }
     const verifiedAt = new Date();
     const expiresAt = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000);
 
@@ -319,7 +327,8 @@ exports.updateBIETProfile = async (req, res, next) => {
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     const verification = await BIETVerification.findOne({ userId });
-    if (!user.isVerified || !verification || verification.status !== 'verified') {
+    if (!user.isVerified || !verification || verification.status !== 'verified' ||
+      (verification.expiresAt && new Date() >= new Date(verification.expiresAt))) {
       return res.status(403).json({ message: 'Only BIET verified users can update academic details.' });
     }
 

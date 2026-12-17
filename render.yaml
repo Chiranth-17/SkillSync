@@ -12,6 +12,12 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: VITE_API_URL
+        value: /api
+      - key: VITE_SOCKET_URL
+        value: ""
       - key: BIET_VERIFICATION_ENABLED
         value: "true"
       - key: BIET_OTP_EXPIRY_MINUTES

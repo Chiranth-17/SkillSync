@@ -52,6 +52,9 @@ export function parseBIETUSN(rawUsn, referenceDate = new Date()) {
   }
 
   const rollNum = parseInt(rollStr, 10);
+  if (!Object.prototype.hasOwnProperty.call(BIET_BRANCH_MAP, branchCode)) {
+    return { valid: false, error: 'Invalid BIET USN branch code.' };
+  }
   if (isNaN(rollNum) || rollNum <= 0) {
     return { valid: false, error: 'Invalid USN roll number.' };
   }

@@ -7,6 +7,7 @@ const cors = require('cors');
 const passport = require('passport');
 const cookieParser = require('cookie-parser');
 const http = require('http');
+const mongoose = require('mongoose');
 const { Server } = require('socket.io');
 
 // Database and Models
@@ -74,7 +75,12 @@ app.use(passport.initialize());
 // HEALTH CHECK
 // ----------------------------------------------
 app.get('/api/health', (req, res) => {
-  res.status(200).json({ status: 'ok', service: 'SkillSwap API' });
+  const databaseConnected = mongoose.connection.readyState === 1;
+  res.status(databaseConnected ? 200 : 503).json({
+    status: databaseConnected ? 'ok' : 'unavailable',
+    service: 'SkillSwap API',
+    database: databaseConnected ? 'connected' : 'disconnected'
+  });
 });
 
 // ----------------------------------------------

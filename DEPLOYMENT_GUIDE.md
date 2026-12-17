@@ -10,6 +10,35 @@ This project is configured for **single-service full-stack deployment on Render*
 
 Because frontend, API, and Socket.IO share the same Render HTTPS origin, there are no cross-origin cookie or CORS issues.
 
+## Deployment requirements and verification
+
+- Use a hosted MongoDB database such as Atlas. The current local database at
+  `127.0.0.1` cannot be reached by Render. Do not upload local database contents
+  or credentials to GitHub. Enter the hosted `MONGO_URI` privately in Render.
+- Render free web services block outbound SMTP on ports 25, 465 and 587.
+  Use the existing SendGrid API integration (`EMAIL_PROVIDER=sendgrid`), an
+  `EMAIL_API_KEY`, and a verified `EMAIL_FROM` sender. Local Gmail SMTP settings
+  will not work on the free tier. See https://render.com/docs/outbound-connections.
+- Keep `COOKIE_SECURE=true` on Render. Do not copy local `.env` settings wholesale:
+  they include local URLs and development cookie settings. Configure OAuth
+  callbacks separately using the deployed HTTPS URL if enabling social sign-in.
+- `frontend/.env.production` selects `/api` and the current origin for Socket.IO.
+  Render environment variables override it when split hosting is intentional.
+- `/api/health` returns 200 only while MongoDB is connected; it returns 503
+  when the database is unavailable. A successful frontend build alone does not
+  establish that login, verification or other database features work.
+- BIET verification validates the supported USN format and ownership of the
+  logged-in personal email. It does not consult a college enrollment roster.
+  Enrollment verification requires a trusted roster or a separate review process.
+
+Run the controller regression suite with `npm test --prefix backend`.
+It uses isolated persistence and email substitutes; it sends no real OTP email.
+Build production assets with `npm run build --prefix frontend`.
+
+Before calling the public deployment complete, check the homepage and a direct
+SPA route, `/api/health`, signup/login, the BIET profile section, real OTP
+delivery with the configured sender, and authenticated chat.
+
 ---
 
 ## Option 1: Deploy via Render Blueprint (`render.yaml`) (Recommended)

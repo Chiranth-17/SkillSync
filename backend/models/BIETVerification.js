@@ -57,7 +57,6 @@ const BIETVerificationSchema = new mongoose.Schema({
   timestamps: true
 });
 
-BIETVerificationSchema.index({ userId: 1 }, { unique: true });
 BIETVerificationSchema.index({ usn: 1 });
 BIETVerificationSchema.index({ email: 1 });
 

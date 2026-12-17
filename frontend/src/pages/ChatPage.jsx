@@ -1,7 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 
-const socket = io('http://localhost:5000');
+const socket = io(import.meta.env.VITE_SOCKET_URL ||
+  (import.meta.env.PROD ? window.location.origin : 'http://localhost:5000'), {
+  withCredentials: true,
+  autoConnect: false
+});
 
 const ChatPage = () => {
   const [messages, setMessages] = useState([
@@ -11,6 +15,7 @@ const ChatPage = () => {
   const [newMessage, setNewMessage] = useState('');
 
   useEffect(() => {
+    socket.connect();
     socket.on('receiveMessage', (message) => {
       setMessages((prevMessages) => {
         const isDuplicate = prevMessages.some(msg => msg.id === message.id);
@@ -20,6 +25,7 @@ const ChatPage = () => {
 
     return () => {
       socket.off('receiveMessage');
+      socket.disconnect();
     };
   }, []);
 
