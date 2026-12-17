@@ -1,5 +1,7 @@
 // server.js
 require('dotenv').config();
+const fs = require('fs');
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const passport = require('passport');
@@ -28,8 +30,11 @@ const videoRoutes = require('./routes/videoRoutes');
 const userRoutes = require('./routes/userRoutes');
 const mlRoutes = require('./routes/mlRoutes');
 const analyticsRoutes = require('./routes/analyticsRoutes');
-const rvVerificationRoutes = require('./routes/rvVerificationRoutes');
+const bietVerificationRoutes = require('./routes/bietVerificationRoutes');
 const app = express();
+
+// Trust reverse proxy (Render, Nginx, etc.) for secure cookies and client IP
+app.set('trust proxy', 1);
 
 // ----------------------------------------------
 // CONNECT TO DATABASE
@@ -38,7 +43,6 @@ connectDB(process.env.MONGO_URI).catch((err) => {
   console.error('MongoDB Connection Error:', err.message);
   console.error('⚠️ Backend running without database - some features unavailable');
   console.warn('Frontend will work but database features disabled');
-  // Don't exit - let server start anyway for development
 });
 
 // ----------------------------------------------
@@ -47,22 +51,31 @@ connectDB(process.env.MONGO_URI).catch((err) => {
 app.use(express.json());
 app.use(cookieParser());
 
-// CORS for frontend - supports both dev and production
-const corsOrigins = process.env.FRONTEND_URL
-  ? process.env.FRONTEND_URL.split(',').map(o => o.trim())
-  : ["http://localhost:5173", "http://localhost:5174"];
+// CORS for frontend - supports dev, explicit FRONTEND_URL, and Render's RENDER_EXTERNAL_URL
+const rawCorsOrigins = [
+  ...(process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',').map(o => o.trim()) : []),
+  ...(process.env.RENDER_EXTERNAL_URL ? [process.env.RENDER_EXTERNAL_URL.trim()] : []),
+  ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5173', 'http://localhost:5174'] : [])
+].filter(Boolean);
+const corsOrigins = [...new Set(rawCorsOrigins)];
 
 app.use(
   cors({
-    origin: corsOrigins,
+    origin: corsOrigins.length > 0 ? corsOrigins : true,
     credentials: true,
   })
 );
 
 // Passport OAuth
-// Passport OAuth
 setupPassport();
 app.use(passport.initialize());
+
+// ----------------------------------------------
+// HEALTH CHECK
+// ----------------------------------------------
+app.get('/api/health', (req, res) => {
+  res.status(200).json({ status: 'ok', service: 'SkillSwap API' });
+});
 
 // ----------------------------------------------
 // ROUTES
@@ -71,8 +84,6 @@ app.use('/api/auth', authRoutes);
 app.use('/api/oauth', oauthRoutes);
 app.use('/api/skills', skillRoutes);
 app.use('/api/categories', categoryRoutes);
-
-// ⭐ HERE IS THE USER SKILL ROUTES YOU ASKED FOR ⭐
 app.use('/api/user-skills', userSkillRoutes);
 app.use('/api/sessions', sessionRoutes);
 app.use('/api/mentors', mentorRoutes);
@@ -82,20 +93,23 @@ app.use('/api/user/demo-videos', videoRoutes); // For GET/DELETE /api/user/demo-
 app.use('/api/user', userRoutes); // For /api/user/profile
 app.use('/api/ml', mlRoutes); // ML-powered skill recommendations
 app.use('/api/ml', analyticsRoutes); // ML analytics and predictions
-app.use('/api/rv-verification', rvVerificationRoutes); // BIET verification
+app.use('/api/biet-verification', bietVerificationRoutes); // BIET USN verification
 app.use('/api/roadmaps', require('./routes/roadmapRoutes')); // Dynamic Roadmaps
 
 // ----------------------------------------------
 // SOCKET.IO (authenticated real-time chat)
 // ----------------------------------------------
 const server = http.createServer(app);
-const socketCorsOrigins = process.env.SOCKET_IO_CORS_ORIGIN
-  ? process.env.SOCKET_IO_CORS_ORIGIN.split(',').map(o => o.trim())
-  : ["http://localhost:5173"];
+const rawSocketOrigins = [
+  ...(process.env.SOCKET_IO_CORS_ORIGIN ? process.env.SOCKET_IO_CORS_ORIGIN.split(',').map(o => o.trim()) : []),
+  ...corsOrigins
+].filter(Boolean);
+const socketCorsOrigins = [...new Set(rawSocketOrigins)];
+
 const io = new Server(server, {
   cors: {
-    origin: socketCorsOrigins,
-    methods: ["GET", "POST"],
+    origin: socketCorsOrigins.length > 0 ? socketCorsOrigins : true,
+    methods: ['GET', 'POST'],
     credentials: true
   }
 });
@@ -110,11 +124,33 @@ io.on('connection', (socket) => {
 });
 
 // ----------------------------------------------
-// HEALTH CHECK
+// FULL-STACK FRONTEND SERVING (Render / Production)
 // ----------------------------------------------
-app.get('/', (req, res) => {
-  res.send('SkillSwap API is running...');
-});
+const frontendDistPath = path.join(__dirname, '../frontend/dist');
+const frontendIndexPath = path.join(frontendDistPath, 'index.html');
+const shouldServeFrontend = process.env.SERVE_FRONTEND !== 'false' &&
+  (process.env.NODE_ENV === 'production' || process.env.SERVE_FRONTEND === 'true') &&
+  fs.existsSync(frontendIndexPath);
+
+if (shouldServeFrontend) {
+  app.use('/assets', express.static(path.join(frontendDistPath, 'assets'), {
+    maxAge: '1y',
+    immutable: true
+  }));
+  app.use(express.static(frontendDistPath, {
+    index: false
+  }));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api/') || req.path.startsWith('/socket.io/')) {
+      return next();
+    }
+    return res.sendFile(frontendIndexPath);
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.send('SkillSwap API is running...');
+  });
+}
 
 // ----------------------------------------------
 // ERROR HANDLER
@@ -126,14 +162,20 @@ app.use(errorHandler);
 // START SERVER
 // ----------------------------------------------
 const PORT = process.env.PORT || 5000;
-const HOST = process.env.NODE_ENV === 'production' ? '0.0.0.0' : 'localhost';
+const HOST = process.env.NODE_ENV === 'production' ? '0.0.0.0' : undefined;
 
-server.listen(PORT, HOST, () => {
-  const url = process.env.NODE_ENV === 'production' 
-    ? `https://${process.env.RENDER_EXTERNAL_HOSTNAME || `localhost:${PORT}`}`
+const onListen = () => {
+  const url = process.env.NODE_ENV === 'production'
+    ? (process.env.RENDER_EXTERNAL_URL || `https://${process.env.RENDER_EXTERNAL_HOSTNAME || `localhost:${PORT}`}`)
     : `http://localhost:${PORT}`;
-  console.log(`Server (with sockets) running at ${url}`);
+  console.log(`Server (with sockets and ${shouldServeFrontend ? 'frontend' : 'API-only'}) running at ${url}`);
   console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
-  console.log(`CORS Origins: ${corsOrigins.join(', ')}`);
-  console.log(`Socket CORS Origins: ${socketCorsOrigins.join(', ')}`);
-});
+  console.log(`CORS Origins: ${corsOrigins.join(', ') || 'same-origin/any'}`);
+  console.log(`Socket CORS Origins: ${socketCorsOrigins.join(', ') || 'same-origin/any'}`);
+};
+
+if (HOST) {
+  server.listen(PORT, HOST, onListen);
+} else {
+  server.listen(PORT, onListen);
+}

@@ -8,13 +8,13 @@ class NodemailerProvider {
 
   initTransporter() {
     try {
-      const host = process.env.EMAIL_HOST || 'smtp.gmail.com';
-      const port = parseInt(process.env.EMAIL_PORT || '587', 10);
-      const user = process.env.EMAIL_USER;
-      const pass = process.env.EMAIL_PASSWORD || process.env.EMAIL_PASS;
+      const host = process.env.EMAIL_HOST || process.env.SMTP_HOST || 'smtp.gmail.com';
+      const port = parseInt(process.env.EMAIL_PORT || process.env.SMTP_PORT || '587', 10);
+      const user = process.env.EMAIL_USER || process.env.SMTP_USER;
+      const pass = process.env.EMAIL_PASSWORD || process.env.EMAIL_PASS || process.env.SMTP_PASS;
 
       if (!user || !pass) {
-        console.warn('Nodemailer: EMAIL_USER or EMAIL_PASSWORD not configured');
+        console.warn('Nodemailer: EMAIL_USER/SMTP_USER or EMAIL_PASS/SMTP_PASS not configured');
         return;
       }
 
@@ -22,6 +22,9 @@ class NodemailerProvider {
         host,
         port,
         secure: port === 465,
+        connectionTimeout: 10000,
+        greetingTimeout: 10000,
+        socketTimeout: 15000,
         auth: {
           user,
           pass
@@ -40,7 +43,7 @@ class NodemailerProvider {
         throw new Error('Nodemailer transport not configured');
       }
 
-      const from = process.env.EMAIL_FROM || 'noreply@skillsync.com';
+      const from = process.env.EMAIL_FROM || process.env.SMTP_FROM_EMAIL || process.env.EMAIL_USER || process.env.SMTP_USER || 'noreply@skillsync.com';
 
       const mailOptions = {
         from,

@@ -106,7 +106,12 @@ const setupPassport = () => {
       }, async (accessToken, refreshToken, profile, done) => {
         try {
           const emails = profile.emails || [];
-          const primaryEmailObj = emails.find(e => e.primary) || emails[0] || null;
+          const primaryEmailObj =
+            emails.find(e => e.primary && e.verified) ||
+            emails.find(e => e.verified) ||
+            emails.find(e => e.primary) ||
+            emails[0] ||
+            null;
           const email = primaryEmailObj ? primaryEmailObj.value : null;
           const avatar = profile.photos && profile.photos[0] && profile.photos[0].value;
           const providerId = profile.id;

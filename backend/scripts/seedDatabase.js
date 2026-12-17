@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Skill = require('../models/skill');
 const Category = require('../models/Category');
-const RVVerification = require('../models/RVVerification');
+const BIETVerification = require('../models/BIETVerification');
 const connectDB = require('../config/db');
 
 // Sample videos for Skill Showcase
@@ -40,7 +40,7 @@ const seedDatabase = async () => {
     await User.deleteMany({});
     await Skill.deleteMany({});
     await Category.deleteMany({});
-    await RVVerification.deleteMany({});
+    await BIETVerification.deleteMany({});
     console.log('Cleared existing data');
 
     // 1. Create Categories
@@ -171,11 +171,12 @@ const seedDatabase = async () => {
       },
       {
         name: "Rohan Gupta",
-        email: "rohan@biet.edu.in",
-        collegeEmail: "rohan@biet.edu.in",
+        email: "rohan.biet@gmail.com",
+        collegeEmail: "rohan.biet@gmail.com",
+        collegeId: "4BD22EC045",
         passwordHash,
-        bio: "Final year ECE student. I build robots and write embedded C code. Also a huge guitar nerd.",
-        location: "Bengaluru, India",
+        bio: "Final year ECE student at BIET Davangere. I build robots and write embedded C code. Also a huge guitar nerd.",
+        location: "Davangere, India",
         avatarUrl: "https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan",
         teaches: [
           { name: "Guitar", level: "intermediate", skillRef: getSkillId("Guitar") },
@@ -377,28 +378,29 @@ const seedDatabase = async () => {
     const createdUsers = await User.insertMany(users);
     console.log(`Created ${createdUsers.length} users with gamification and campus details`);
 
-    // 4. Create RV Verification for Rohan
-    const rohanUser = createdUsers.find(u => u.email === 'rohan@biet.edu.in');
+    // 4. Create BIET Verification for Rohan
+    const rohanUser = createdUsers.find(u => u.email === 'rohan.biet@gmail.com');
     if (rohanUser) {
       await User.findByIdAndUpdate(rohanUser._id, {
-        rvProfile: {
-          branch: "Electronics & Communication",
+        bietProfile: {
+          usn: "4BD22EC045",
+          branch: "Electronics & Communication Engineering",
           year: 4,
           verifiedAt: new Date(),
           expiresAt: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000)
         }
       });
 
-      await RVVerification.create({
+      await BIETVerification.create({
         userId: rohanUser._id,
-        rvEmail: rohanUser.collegeEmail,
-        idCardImageUrl: "https://via.placeholder.com/300x200.png?text=RV+College+ID",
+        usn: "4BD22EC045",
+        email: rohanUser.email,
         status: 'verified',
         emailVerified: true,
         verifiedAt: new Date(),
         expiresAt: new Date(Date.now() + 180 * 24 * 60 * 60 * 1000)
       });
-      console.log('Created RV Verification for Rohan');
+      console.log('Created BIET Verification for Rohan');
     }
 
     console.log('Database seeded successfully');

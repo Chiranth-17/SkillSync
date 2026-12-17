@@ -1,32 +1,36 @@
 const mongoose = require('mongoose');
 
-const RVVerificationSchema = new mongoose.Schema({
+const BIETVerificationSchema = new mongoose.Schema({
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'User',
     required: true,
     unique: true
   },
-  rvEmail: {
+  usn: {
+    type: String,
+    required: true,
+    trim: true,
+    uppercase: true
+  },
+  email: {
     type: String,
     required: true,
     trim: true,
     lowercase: true
   },
-  rvLoginId: {
-    type: String,
-    trim: true
-  },
-  idCardImageUrl: {
-    type: String,
-    required: false // DEPRECATED: No longer required as of Jan 2026
-  },
   otp: {
     type: String
-    // TODO: Hash OTP value using bcrypt for better security
   },
   otpExpiresAt: {
     type: Date
+  },
+  otpSentAt: {
+    type: Date
+  },
+  otpAttempts: {
+    type: Number,
+    default: 0
   },
   emailVerified: {
     type: Boolean,
@@ -53,6 +57,8 @@ const RVVerificationSchema = new mongoose.Schema({
   timestamps: true
 });
 
-RVVerificationSchema.index({ userId: 1 }, { unique: true });
+BIETVerificationSchema.index({ userId: 1 }, { unique: true });
+BIETVerificationSchema.index({ usn: 1 });
+BIETVerificationSchema.index({ email: 1 });
 
-module.exports = mongoose.model('RVVerification', RVVerificationSchema);
+module.exports = mongoose.model('BIETVerification', BIETVerificationSchema);

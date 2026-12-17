@@ -2,9 +2,9 @@ const sgMail = require('@sendgrid/mail');
 
 class SendGridProvider {
   constructor() {
-    const apiKey = process.env.EMAIL_API_KEY;
+    const apiKey = process.env.EMAIL_API_KEY || process.env.SENDGRID_API_KEY;
     if (!apiKey) {
-      console.warn('SendGrid: EMAIL_API_KEY not configured');
+      console.warn('SendGrid: EMAIL_API_KEY / SENDGRID_API_KEY not configured');
     } else {
       sgMail.setApiKey(apiKey);
     }
@@ -12,11 +12,12 @@ class SendGridProvider {
 
   async sendEmail({ to, subject, html, text }) {
     try {
-      if (!process.env.EMAIL_API_KEY) {
+      const apiKey = process.env.EMAIL_API_KEY || process.env.SENDGRID_API_KEY;
+      if (!apiKey) {
         throw new Error('SendGrid API key not configured');
       }
 
-      const from = process.env.EMAIL_FROM || 'noreply@skillsync.com';
+      const from = process.env.EMAIL_FROM || process.env.SENDGRID_FROM_EMAIL || process.env.EMAIL_USER || 'noreply@skillsync.com';
 
       const msg = {
         to,

@@ -30,11 +30,18 @@ export default function MentorCard({ mentor }) {
               <div className="flex items-center gap-1.5 flex-wrap">
                 <h3 className="font-heading font-bold text-lg text-gray-900 truncate leading-tight">{mentor.name}</h3>
 
-                {mentor.rvVerificationStatus === 'verified' && (
-                  <span className="bg-green-100 text-green-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-green-200 tracking-wide">RV</span>
+                {mentor.bietVerificationStatus === 'verified' && (
+                  <span
+                    className="bg-green-100 text-green-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-green-200 tracking-wide"
+                    title={mentor.bietProfile?.branch ? `Verified BIET (${mentor.bietProfile.branch})` : 'Verified BIET Student'}
+                  >
+                    BIET
+                  </span>
                 )}
               </div>
-              <p className="text-sm text-gray-500 truncate font-medium">{mentor.title || 'Student Mentor'}</p>
+              <p className="text-sm text-gray-500 truncate font-medium">
+                {mentor.title || (mentor.bietProfile?.branch ? `${mentor.bietProfile.branch} • BIET` : 'Student Mentor')}
+              </p>
 
               <div className="flex items-center gap-1 mt-1">
                 <Star size={14} className="text-amber-500 fill-amber-500" />

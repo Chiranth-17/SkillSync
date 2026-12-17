@@ -2,7 +2,7 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const User = require('../models/User');
 const { Session } = require('../models/Session');
-const RVVerification = require('../models/RVVerification');
+const BIETVerification = require('../models/BIETVerification');
 const Skill = require('../models/skill');
 const { recommendSkillsForUser } = require('../ml/skillRecommender');
 
@@ -18,7 +18,7 @@ async function runVerification() {
         console.log('\n--- Verifying Skill Proficiency Levels ---');
         const testUser = new User({
             name: 'Test User Premium',
-            email: `test_premium_${Date.now()}@example.com`,
+            email: `test_premium_${Date.now()}@gmail.com`,
             passwordHash: 'hash',
             teaches: []
         });
@@ -53,15 +53,15 @@ async function runVerification() {
         console.log('Agenda saved:', reloadedSession.agenda === 'Updated Premium Agenda' ? 'PASS' : 'FAIL');
         console.log('Notes saved:', reloadedSession.learnerNotes === 'My private learning notes' ? 'PASS' : 'FAIL');
 
-        // 3. RV Verification Expiry
-        console.log('\n--- Verifying RV Verification Expiry ---');
-        // Simulate successful OTP verification logic
+        // 3. BIET Verification Expiry
+        console.log('\n--- Verifying BIET Verification Expiry ---');
         const expiresAtExpected = new Date(Date.now() + 180 * 24 * 60 * 60 * 1000);
-        const verification = new RVVerification({
+        const verification = new BIETVerification({
             userId: testUser._id,
-            rvEmail: 'test@biet.edu.in',
-            idCardImageUrl: 'http://img',
+            usn: '4BD23CS099',
+            email: testUser.email,
             status: 'verified',
+            emailVerified: true,
             expiresAt: expiresAtExpected
         });
         await verification.save();
@@ -72,7 +72,6 @@ async function runVerification() {
 
         // 4. ML Explanations
         console.log('\n--- Verifying ML Explanations ---');
-        // Ensure at least one skill exists in DB for recommendation
         const skill = new Skill({ name: 'Java', category: 'Programming', popularity: 100 });
         await skill.save();
 
@@ -86,7 +85,7 @@ async function runVerification() {
         // Cleanup
         await User.deleteOne({ _id: testUser._id });
         await Session.deleteOne({ _id: noteSession._id });
-        await RVVerification.deleteOne({ _id: verification._id });
+        await BIETVerification.deleteOne({ _id: verification._id });
         await Skill.deleteOne({ _id: skill._id });
 
         console.log('\nVerification Complete.');

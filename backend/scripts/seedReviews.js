@@ -13,7 +13,7 @@ const seedReviews = async () => {
         // Find mentors
         const aarav = await User.findOne({ email: 'aarav@iitb.ac.in' });
         const chloe = await User.findOne({ email: 'chloe@sorbonne.fr' });
-        const rohan = await User.findOne({ email: 'rohan@rvce.edu.in' });
+        const rohan = await User.findOne({ email: 'rohan.biet@gmail.com' });
 
         if (!aarav || !chloe || !rohan) {
             console.log('One of the users not found, run seedDatabase.js first.');

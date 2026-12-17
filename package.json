@@ -1,4 +1,15 @@
 {
+  "name": "skillsync-biet",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "render-build": "cd backend && npm install && cd ../frontend && npm install --include=dev && npm run build",
+    "build": "npm run render-build",
+    "start": "cd backend && npm start"
+  },
   "dependencies": {
     "framer-motion": "^12.23.25",
     "react-avatar": "^5.0.4"

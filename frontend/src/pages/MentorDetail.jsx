@@ -5,6 +5,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useAuthStore } from '../store/authStore';
 import { notifySuccess, notifyError } from '../utils/toast';
 import SessionSuccessIndicator from '../components/SessionSuccessIndicator';
+import BIETVerificationBadge from '../components/BIETVerificationBadge';
+import { formatYearLabel } from '../utils/bietUsn';
 
 export default function MentorDetail() {
   const { id } = useParams();
@@ -84,12 +86,20 @@ export default function MentorDetail() {
           <div className="flex gap-6 mb-6">
             {mentor.avatarUrl && <img src={mentor.avatarUrl} alt={mentor.name} className="w-32 h-32 rounded-full object-cover" />}
             <div className="flex-1">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap">
                 <h1 className="text-3xl font-bold text-gray-900">{mentor.name}</h1>
-
+                <BIETVerificationBadge status={mentor.bietVerificationStatus} />
               </div>
 
-              <div className="text-lg text-gray-700 font-medium mt-1">{mentor.title}</div>
+              <div className="text-lg text-gray-700 font-medium mt-1">
+                {mentor.title}
+                {mentor.bietVerificationStatus === 'verified' && mentor.bietProfile?.branch && (
+                  <span className="text-sm font-normal text-green-700 ml-2">
+                    ({mentor.bietProfile.branch}
+                    {mentor.bietProfile.year ? ` • ${formatYearLabel(mentor.bietProfile.year)}` : ''})
+                  </span>
+                )}
+              </div>
 
               <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-gray-600">
                 <div className="flex items-center gap-1">

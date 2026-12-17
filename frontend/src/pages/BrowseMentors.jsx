@@ -14,6 +14,9 @@ export default function BrowseMentors() {
 
   const userSkillIds = user?.learns?.map(s => s.skillRef).filter(Boolean) || [];
 
+  const isBietVerified = user?.bietVerificationStatus === 'verified' || Boolean(user?.isVerified && user?.bietProfile?.usn);
+  const hasCampusMode = isBietVerified || Boolean(user?.collegeEmail && user?.isVerified);
+
   useEffect(() => { loadMentors(); }, [search, minRating, campusMode]);
 
   async function loadMentors() {
@@ -21,9 +24,13 @@ export default function BrowseMentors() {
     try {
       const params = { skill: search || undefined, minRating: minRating || undefined, limit: 24 };
 
-      if (campusMode && user?.collegeEmail && user?.isVerified) {
-        const domain = user.collegeEmail.split('@')[1];
-        if (domain) params.campusDomain = domain;
+      if (campusMode) {
+        if (isBietVerified) {
+          params.campus = 'BIET';
+        } else if (user?.collegeEmail && user?.isVerified) {
+          const domain = user.collegeEmail.split('@')[1];
+          if (domain) params.campusDomain = domain;
+        }
       }
 
       const res = await api.get('/mentors', { params });
@@ -99,16 +106,20 @@ export default function BrowseMentors() {
           </div>
 
           {/* Campus Mode Toggle */}
-          {user?.collegeEmail && user?.isVerified && (
+          {hasCampusMode && (
             <div className="flex items-center gap-2 mt-2">
               <label className="relative inline-flex items-center cursor-pointer">
                 <input type="checkbox" checked={campusMode} onChange={(e) => setCampusMode(e.target.checked)} className="sr-only peer" />
                 <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
                 <span className="ml-3 text-sm font-medium text-gray-700">
-                  Campus Mode ({user.collegeEmail.split('@')[1]})
+                  {isBietVerified
+                    ? 'BIET Campus Mode'
+                    : `Campus Mode (${user.collegeEmail.split('@')[1]})`}
                 </span>
               </label>
-              <span className="text-xs text-gray-400 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">Verified Student</span>
+              <span className="text-xs text-gray-500 bg-gray-100 px-2 py-0.5 rounded border border-gray-200">
+                {isBietVerified ? (user.bietProfile?.usn || 'Verified BIET Student') : 'Verified Student'}
+              </span>
             </div>
           )}
         </div>

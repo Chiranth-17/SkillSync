@@ -2,29 +2,36 @@
 const { validationResult } = require('express-validator');
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
-const RVVerification = require('../models/RVVerification');
+const BIETVerification = require('../models/BIETVerification');
 const { createAccessToken, createRefreshToken, rotateRefreshToken, revokeRefreshToken } = require('../utils/tokenService');
-const nodemailer = require('nodemailer');
 const crypto = require('crypto');
 const { validateEmailStrict } = require('../utils/emailValidation');
+const { sendEmail } = require('../services/emailService');
 
 const LEGACY_CUTOFF_DATE = new Date('2026-01-18T00:00:00Z'); // Fixed deployment date for verification enforcement
 
 const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS || '10', 10);
 
-const cookieOptions = (maxAgeMs) => {
-  const secure = process.env.COOKIE_SECURE === 'true';
-  const sameSite = secure ? 'none' : 'lax';
+const baseCookieOptions = () => {
+  const isProd = process.env.NODE_ENV === 'production';
+  const secure = process.env.COOKIE_SECURE !== undefined
+    ? process.env.COOKIE_SECURE === 'true'
+    : isProd;
+  const sameSite = process.env.COOKIE_SAMESITE || 'lax';
   const domain = process.env.COOKIE_DOMAIN && process.env.COOKIE_DOMAIN.length ? process.env.COOKIE_DOMAIN : undefined;
   const opts = {
     httpOnly: true,
     secure,
-    sameSite,
-    maxAge: maxAgeMs
+    sameSite
   };
   if (domain) opts.domain = domain;
   return opts;
 };
+
+const cookieOptions = (maxAgeMs) => ({
+  ...baseCookieOptions(),
+  maxAge: maxAgeMs
+});
 
 // helper to set cookies for access + refresh tokens
 async function setAuthCookies(res, user) {
@@ -33,7 +40,6 @@ async function setAuthCookies(res, user) {
   const refreshToken = await createRefreshToken(user._id);
 
   // compute expiry milliseconds for cookie
-  // access token TTL (approx)
   const accessTTL = parseAccessTTLMs(process.env.ACCESS_TOKEN_EXPIRES_IN || '15m');
   const refreshTTL = parseAccessTTLMs(process.env.REFRESH_TOKEN_EXPIRES_IN || '7d');
 
@@ -73,11 +79,11 @@ exports.register = async (req, res, next) => {
     }
 
     // Check if name already exists (case-insensitive)
-    const existingName = await User.findOne({ name: { $regex: new RegExp('^' + name + '$', 'i') } });
+    const existingName = await User.findOne({ name: { $regex: new RegExp('^' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$', 'i') } });
     if (existingName) return res.status(400).json({ message: 'Name already taken' });
 
     // Check if email already exists (case-insensitive)
-    const existingEmail = await User.findOne({ email: email.toLowerCase() });
+    const existingEmail = await User.findOne({ email: email.toLowerCase().trim() });
     if (existingEmail) return res.status(400).json({ message: 'Email already registered' });
 
     const salt = await bcrypt.genSalt(saltRounds);
@@ -86,7 +92,6 @@ exports.register = async (req, res, next) => {
     const user = new User({
       name: name.trim(),
       email: email.toLowerCase().trim(),
-      passwordHash,
       passwordHash,
     });
 
@@ -105,6 +110,7 @@ exports.register = async (req, res, next) => {
       message: 'registered',
       user: {
         id: user._id,
+        _id: user._id,
         name: user.name,
         email: user.email,
         avatarUrl: user.avatarUrl,
@@ -112,7 +118,9 @@ exports.register = async (req, res, next) => {
         teaches: user.teaches || [],
         learns: user.learns || [],
         rating: user.rating || 0,
-        reviewsCount: user.reviewsCount || 0
+        reviewsCount: user.reviewsCount || 0,
+        isVerified: false,
+        bietVerificationStatus: null
       },
       accessToken
     });
@@ -144,7 +152,7 @@ exports.login = async (req, res, next) => {
     const user = await User.findOne({
       $or: [
         { name: username },
-        { email: username.toLowerCase() }
+        { email: username.toLowerCase().trim() }
       ]
     });
     if (!user || !user.passwordHash) {
@@ -156,7 +164,13 @@ exports.login = async (req, res, next) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
-
+    const verification = await BIETVerification.findOne({ userId: user._id })
+      .select('status expiresAt')
+      .lean();
+    const isExpired = verification?.status === 'verified' &&
+      verification?.expiresAt &&
+      new Date() > new Date(verification.expiresAt);
+    const isBietVerified = Boolean(verification && verification.status === 'verified' && !isExpired);
 
     const { accessToken } = await setAuthCookies(res, user);
 
@@ -164,6 +178,7 @@ exports.login = async (req, res, next) => {
       message: 'logged_in',
       user: {
         id: user._id,
+        _id: user._id,
         name: user.name,
         email: user.email,
         avatarUrl: user.avatarUrl,
@@ -172,7 +187,10 @@ exports.login = async (req, res, next) => {
         learns: user.learns || [],
         level: user.level || 'Novice',
         rating: user.rating || 0,
-        reviewsCount: user.reviewsCount || 0
+        reviewsCount: user.reviewsCount || 0,
+        isVerified: isBietVerified,
+        bietVerificationStatus: isBietVerified ? 'verified' : null,
+        bietProfile: isBietVerified ? user.bietProfile : undefined
       },
       accessToken
     });
@@ -182,20 +200,26 @@ exports.login = async (req, res, next) => {
   }
 };
 
-// Protected route uses existing middleware/auth.js but we should update it to read accessToken from cookie as well
+// Protected route uses existing middleware/auth.js
 exports.getMe = async (req, res, next) => {
   try {
     const user = await User.findById(req.user.id).select('-passwordHash -__v');
     if (!user) return res.status(404).json({ message: 'User not found' });
 
     const userObj = user.toObject();
+    const verification = await BIETVerification.findOne({ userId: user._id })
+      .select('status expiresAt')
+      .lean();
+    const isExpired = verification?.status === 'verified' &&
+      verification?.expiresAt &&
+      new Date() > new Date(verification.expiresAt);
+    const isBietVerified = Boolean(verification && verification.status === 'verified' && !isExpired);
 
-    // Use the isVerified flag directly (synced with RVVerification)
-    userObj.rvVerificationStatus = user.isVerified ? 'verified' : null;
+    userObj.bietVerificationStatus = isBietVerified ? 'verified' : null;
 
-    // Filter rvProfile: Only show if verified
-    if (!user.isVerified) {
-      delete userObj.rvProfile;
+    // Filter bietProfile: Only show if verified
+    if (!isBietVerified) {
+      delete userObj.bietProfile;
     }
 
     res.json({ user: userObj });
@@ -212,9 +236,9 @@ exports.refresh = async (req, res, next) => {
 
     const newToken = await rotateRefreshToken(incoming);
     if (!newToken) {
-      // invalid or expired -> clear cookies
-      res.clearCookie('accessToken');
-      res.clearCookie('refreshToken');
+      const clearOpts = baseCookieOptions();
+      res.clearCookie('accessToken', clearOpts);
+      res.clearCookie('refreshToken', clearOpts);
       return res.status(401).json({ message: 'Invalid refresh token' });
     }
 
@@ -249,8 +273,9 @@ exports.logout = async (req, res, next) => {
     const incoming = req.cookies && req.cookies.refreshToken;
     if (incoming) await revokeRefreshToken(incoming);
 
-    res.clearCookie('accessToken');
-    res.clearCookie('refreshToken');
+    const clearOpts = baseCookieOptions();
+    res.clearCookie('accessToken', clearOpts);
+    res.clearCookie('refreshToken', clearOpts);
 
     res.json({ message: 'logged_out' });
   } catch (err) {
@@ -297,7 +322,21 @@ exports.updateMe = async (req, res, next) => {
     const user = await User.findByIdAndUpdate(req.user.id, updates, { new: true }).select('-passwordHash -__v');
     if (!user) return res.status(404).json({ message: 'User not found' });
 
-    res.json({ message: 'profile_updated', user });
+    const verification = await BIETVerification.findOne({ userId: user._id })
+      .select('status expiresAt')
+      .lean();
+    const isExpired = verification?.status === 'verified' &&
+      verification?.expiresAt &&
+      new Date() > new Date(verification.expiresAt);
+    const isBietVerified = Boolean(verification && verification.status === 'verified' && !isExpired);
+
+    const userObj = user.toObject();
+    userObj.bietVerificationStatus = isBietVerified ? 'verified' : null;
+    if (!isBietVerified) {
+      delete userObj.bietProfile;
+    }
+
+    res.json({ message: 'profile_updated', user: userObj });
   } catch (err) {
     next(err);
   }
@@ -309,31 +348,32 @@ exports.sendVerificationEmail = async (req, res) => {
   const { email } = req.body;
 
   try {
-    const user = await User.findOne({ collegeEmail: email });
+    if (!email) {
+      return res.status(400).json({ message: 'Email is required' });
+    }
+
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    const verificationToken = Math.random().toString(36).substring(2, 15);
+    const verificationToken = crypto.randomBytes(24).toString('hex');
     user.verificationToken = verificationToken;
     await user.save();
 
-    const transporter = nodemailer.createTransport({
-      service: 'Gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
+    const frontendUrl = process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173';
+    const verifyUrl = `${frontendUrl}/verify-email?token=${verificationToken}`;
+
+    const result = await sendEmail({
+      to: user.email,
+      subject: 'Verify Your Email - SkillSync',
+      text: `Please verify your email by clicking the following link: ${verifyUrl}`,
+      html: `<p>Please verify your email by clicking <a href="${verifyUrl}">here</a>.</p>`
     });
 
-    const mailOptions = {
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: 'Verify Your College Email',
-      text: `Please verify your email by clicking the following link: ${process.env.FRONTEND_URL}/verify-email?token=${verificationToken}`,
-    };
-
-    await transporter.sendMail(mailOptions);
+    if (!result.success) {
+      return res.status(500).json({ message: 'Failed to send verification email' });
+    }
 
     res.status(200).json({ message: 'Verification email sent' });
   } catch (error) {
@@ -367,7 +407,7 @@ exports.forgotPassword = async (req, res, next) => {
   try {
     if (!email) return res.status(400).json({ message: 'Email is required' });
 
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
       // Security: Don't reveal if user exists
       return res.status(200).json({ message: 'If that email is registered, we have sent a password reset link.' });
@@ -387,25 +427,19 @@ exports.forgotPassword = async (req, res, next) => {
 
     await user.save();
 
-    // Send email
-    const transporter = nodemailer.createTransport({
-      service: 'Gmail',
-      auth: { user: process.env.EMAIL_USER, pass: process.env.EMAIL_PASS }
-    });
+    const frontendUrl = process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173';
+    const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
 
-    const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
-    const mailOptions = {
+    await sendEmail({
       to: user.email,
-      from: process.env.EMAIL_USER,
       subject: 'Password Reset Request',
       text: `You are receiving this because you (or someone else) have requested the reset of the password for your account.\n\n` +
         `Please click on the following link, or paste this into your browser to complete the process:\n\n` +
         `${resetUrl}\n\n` +
         `If you did not request this, please ignore this email and your password will remain unchanged.\n`,
       html: `<p>You requested a password reset.</p><p><a href="${resetUrl}">Click here to reset password</a></p>`
-    };
+    });
 
-    await transporter.sendMail(mailOptions);
     res.status(200).json({ message: 'If that email is registered, we have sent a password reset link.' });
 
   } catch (err) {

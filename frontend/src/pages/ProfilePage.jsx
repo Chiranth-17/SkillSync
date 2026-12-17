@@ -5,9 +5,9 @@ import { fetchMe } from "../api/auth";
 import { listMySessions, acceptSession, rejectSession, cancelSession } from "../api/sessions";
 import { notifySuccess, notifyError } from "../utils/toast";
 import ProfileDemoVideos from "../components/ProfileDemoVideos";
-import RVVerificationSection from "../components/RVVerificationSection";
-import RVVerificationBadge from "../components/RVVerificationBadge";
-import { getRVVerificationStatus } from "../api/rvVerification";
+import BIETVerificationSection from "../components/BIETVerificationSection";
+import BIETVerificationBadge from "../components/BIETVerificationBadge";
+import { getBIETVerificationStatus } from "../api/bietVerification";
 
 export default function ProfilePage() {
   const navigate = useNavigate();
@@ -15,14 +15,14 @@ export default function ProfilePage() {
   const setUser = useAuthStore((s) => s.setUser);
   const [sessions, setSessions] = useState([]);
   const [sessionsLoading, setSessionsLoading] = useState(false);
-  const [rvVerificationStatus, setRvVerificationStatus] = useState(null);
+  const [bietVerificationStatus, setBietVerificationStatus] = useState(null);
 
   useEffect(() => {
     if (!user) {
       fetchMe().then(res => { if (res.user) setUser(res.user); }).catch(console.error);
     }
     loadSessions();
-    loadRVVerificationStatus();
+    loadBIETVerificationStatus();
   }, [user]);
 
   async function loadSessions() {
@@ -37,12 +37,12 @@ export default function ProfilePage() {
     }
   }
 
-  async function loadRVVerificationStatus() {
+  async function loadBIETVerificationStatus() {
     try {
-      const data = await getRVVerificationStatus();
-      setRvVerificationStatus(data);
+      const data = await getBIETVerificationStatus();
+      setBietVerificationStatus(data);
     } catch (err) {
-      console.error('Failed to load RV verification status:', err);
+      console.error('Failed to load BIET verification status:', err);
     }
   }
 
@@ -99,7 +99,11 @@ export default function ProfilePage() {
           <div className="flex items-center space-x-4 mb-2">
             <h1 className="text-2xl font-bold">{user.name}</h1>
 
-            <RVVerificationBadge status={rvVerificationStatus?.status} expiresAt={rvVerificationStatus?.expiresAt} />
+            <BIETVerificationBadge
+              status={bietVerificationStatus?.status}
+              expiresAt={bietVerificationStatus?.expiresAt}
+              usn={bietVerificationStatus?.usn || user.bietProfile?.usn}
+            />
             <button onClick={() => navigate('/profile/edit')} className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition text-sm">
               Edit Profile
             </button>
@@ -204,7 +208,7 @@ export default function ProfilePage() {
 
       {/* BIET Verification */}
       <section className="mt-8">
-        <RVVerificationSection />
+        <BIETVerificationSection onStatusChange={setBietVerificationStatus} />
       </section>
 
       {/* Requests & Pending Sessions */}

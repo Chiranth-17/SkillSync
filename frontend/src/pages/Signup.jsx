@@ -92,6 +92,9 @@ export default function Signup() {
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                 />
+                <p className="mt-1 text-xs text-gray-500">
+                  Use a valid personal email (e.g., Gmail/Outlook) — BIET USN verification sends your OTP to this email.
+                </p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">

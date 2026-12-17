@@ -43,7 +43,9 @@ const UserSchema = new mongoose.Schema({
   collegeId: {
     type: String,
     required: false,
-    description: "College ID for verification purposes."
+    trim: true,
+    uppercase: true,
+    description: "College ID / BIET USN for verification purposes."
   },
   demoVideos: [
     {
@@ -67,7 +69,8 @@ const UserSchema = new mongoose.Schema({
     type: String,
     required: false,
     unique: false,
-    match: /.+@.+\.(edu|ac\.[a-z]{2}|edu\.[a-z]{2}|fr|jp|mx|ie|it|sg)$/ // Academic domains regex
+    lowercase: true,
+    trim: true
   },
   isVerified: {
     type: Boolean,
@@ -85,7 +88,8 @@ const UserSchema = new mongoose.Schema({
     type: Date,
     default: null
   },
-  rvProfile: {
+  bietProfile: {
+    usn: { type: String, trim: true, uppercase: true },
     branch: { type: String, trim: true },
     year: { type: Number, min: 1, max: 5 },
     verifiedAt: { type: Date },

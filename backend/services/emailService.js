@@ -2,7 +2,17 @@ const fs = require('fs');
 const path = require('path');
 
 function getEmailProvider() {
-  const provider = process.env.EMAIL_PROVIDER || 'sendgrid';
+  let provider = process.env.EMAIL_PROVIDER;
+
+  if (!provider) {
+    if (process.env.EMAIL_API_KEY || process.env.SENDGRID_API_KEY) {
+      provider = 'sendgrid';
+    } else if (process.env.EMAIL_USER || process.env.SMTP_USER) {
+      provider = 'nodemailer';
+    } else {
+      provider = 'sendgrid';
+    }
+  }
 
   if (provider === 'sendgrid') {
     return require('./emailProviders/sendgridProvider');
@@ -186,40 +196,57 @@ async function sendSessionReminder(user, session) {
   }
 }
 
-async function sendRVVerificationOTP(data) {
+async function sendBIETVerificationOTP(data) {
   try {
     const isEnabled = process.env.EMAIL_ENABLED !== 'false';
 
     if (!isEnabled) {
-      console.log('Email disabled: Skipping RV verification OTP email');
+      console.log('Email disabled: Skipping BIET verification OTP email');
       return { success: true, skipped: true };
     }
 
     const provider = getEmailProvider();
-    const template = loadTemplate('rvVerificationOTP');
+    const template = loadTemplate('bietVerificationOTP');
 
     const html = replaceVariables(template, {
-      userName: data.userName || 'User',
-      rvEmail: data.rvEmail,
+      userName: data.userName || 'Student',
+      email: data.email,
+      usn: data.usn,
+      branch: data.branch || 'BIET Davangere',
       otp: data.otp,
       expiryMinutes: data.expiryMinutes || '10'
     });
 
     const result = await provider.sendEmail({
-      to: data.rvEmail,
-      subject: 'Your BIET Verification OTP - SkillSync',
+      to: data.email,
+      subject: `Your BIET USN (${data.usn}) Verification OTP - SkillSync`,
       html
     });
 
     if (result.success) {
-      console.log(`RV verification OTP email sent to ${data.rvEmail}`);
+      console.log(`BIET verification OTP email sent to ${data.email} for USN ${data.usn}`);
     } else {
-      console.error(`Failed to send RV verification OTP email: ${result.error}`);
+      console.error(`Failed to send BIET verification OTP email: ${result.error}`);
     }
 
     return result;
   } catch (error) {
-    console.error('Error in sendRVVerificationOTP:', error.message);
+    console.error('Error in sendBIETVerificationOTP:', error.message);
+    return { success: false, error: error.message };
+  }
+}
+
+async function sendEmail({ to, subject, html, text }) {
+  try {
+    const isEnabled = process.env.EMAIL_ENABLED !== 'false';
+    if (!isEnabled) {
+      console.log('Email disabled: Skipping email to', to);
+      return { success: true, skipped: true };
+    }
+    const provider = getEmailProvider();
+    return await provider.sendEmail({ to, subject, html, text });
+  } catch (error) {
+    console.error('Error in sendEmail:', error.message);
     return { success: false, error: error.message };
   }
 }
@@ -228,5 +255,6 @@ module.exports = {
   sendSessionRequest,
   sendSessionScheduled,
   sendSessionReminder,
-  sendRVVerificationOTP
+  sendBIETVerificationOTP,
+  sendEmail
 };

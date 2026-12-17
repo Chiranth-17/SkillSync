@@ -1,11 +1,11 @@
 const User = require('../models/User');
-const RVVerification = require('../models/RVVerification');
+const BIETVerification = require('../models/BIETVerification');
 
 // Browse/search mentors by skill, rating, and simple filters
-// query params: skill, minRating, limit, page
+// query params: skill, minRating, limit, page, campus, campusDomain
 exports.browseMentors = async (req, res, next) => {
   try {
-    const { skill, minRating, limit = 12, page = 1, campusDomain } = req.query;
+    const { skill, minRating, limit = 12, page = 1, campus, campusDomain } = req.query;
     const skip = (page - 1) * limit;
     const filterRating = Number(minRating || 0);
 
@@ -15,39 +15,59 @@ exports.browseMentors = async (req, res, next) => {
       filter['teaches.name'] = { $regex: skill, $options: 'i' };
     }
 
-    if (campusDomain) {
+    if (campus === 'BIET') {
+      const activeBietVerifications = await BIETVerification.find({
+        status: 'verified',
+        $or: [{ expiresAt: { $exists: false } }, { expiresAt: null }, { expiresAt: { $gt: new Date() } }]
+      }).select('userId').lean();
+      const bietUserIds = activeBietVerifications.map(v => v.userId);
+      filter._id = req.user && req.user.id
+        ? { $in: bietUserIds, $ne: req.user.id }
+        : { $in: bietUserIds };
+    } else if (campusDomain) {
       // Filter by verified college email domain
-      filter.collegeEmail = { $regex: `@${campusDomain}$`, $options: 'i' };
+      filter.collegeEmail = { $regex: `@${campusDomain.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' };
       filter.isVerified = true;
-    }
-
-    // EXCLUDE SELF: A user should not see themselves in the mentor list
-    if (req.user && req.user.id) {
+      if (req.user && req.user.id) {
+        filter._id = { $ne: req.user.id };
+      }
+    } else if (req.user && req.user.id) {
+      // EXCLUDE SELF: A user should not see themselves in the mentor list
       filter._id = { $ne: req.user.id };
     }
 
     const mentors = await User.find(filter)
-      .select('name email avatarUrl rating reviewsCount teaches learns badges credits title collegeEmail isVerified')
+      .select('name email avatarUrl rating reviewsCount teaches learns badges credits title collegeEmail isVerified bietProfile')
       .limit(Number(limit))
       .skip(skip)
       .sort({ rating: -1, reviewsCount: -1 });
 
     const mentorIds = mentors.map(m => m._id);
-    const verifications = await RVVerification.find({
+    const verifications = await BIETVerification.find({
       userId: { $in: mentorIds },
-      status: 'verified'
+      status: 'verified',
+      $or: [{ expiresAt: { $exists: false } }, { expiresAt: null }, { expiresAt: { $gt: new Date() } }]
     }).select('userId').lean();
 
     const verifiedUserIds = new Set(verifications.map(v => v.userId.toString()));
-    const mentorsWithRV = mentors.map(m => {
+    const mentorsWithBIET = mentors.map(m => {
       const mentorObj = m.toObject();
-      mentorObj.rvVerificationStatus = verifiedUserIds.has(m._id.toString()) ? 'verified' : null;
+      const isBietVerified = verifiedUserIds.has(m._id.toString());
+      mentorObj.bietVerificationStatus = isBietVerified ? 'verified' : null;
+      if (isBietVerified && mentorObj.bietProfile) {
+        mentorObj.bietProfile = {
+          branch: mentorObj.bietProfile.branch,
+          year: mentorObj.bietProfile.year
+        };
+      } else {
+        delete mentorObj.bietProfile;
+      }
       return mentorObj;
     });
 
     const total = await User.countDocuments(filter);
 
-    res.json({ mentors: mentorsWithRV, total, page: Number(page), limit: Number(limit) });
+    res.json({ mentors: mentorsWithBIET, total, page: Number(page), limit: Number(limit) });
   } catch (err) {
     next(err);
   }
@@ -60,7 +80,13 @@ exports.getMentorProfile = async (req, res, next) => {
     const mentor = await User.findById(mentorId).select('-passwordHash -__v');
     if (!mentor) return res.status(404).json({ message: 'Mentor not found' });
 
-    const rvVerification = await RVVerification.findOne({ userId: mentorId }).select('status').lean();
+    const bietVerification = await BIETVerification.findOne({
+      userId: mentorId,
+      status: 'verified',
+      $or: [{ expiresAt: { $exists: false } }, { expiresAt: null }, { expiresAt: { $gt: new Date() } }]
+    }).select('status expiresAt').lean();
+
+    const isBietVerified = Boolean(bietVerification && bietVerification.status === 'verified');
 
     res.json({
       mentor: {
@@ -82,7 +108,11 @@ exports.getMentorProfile = async (req, res, next) => {
         location: mentor.location,
         yearsOfExperience: mentor.yearsOfExperience,
         isVerified: mentor.isVerified,
-        rvVerificationStatus: rvVerification?.status === 'verified' ? 'verified' : null,
+        bietVerificationStatus: isBietVerified ? 'verified' : null,
+        bietProfile: isBietVerified && mentor.bietProfile ? {
+          branch: mentor.bietProfile.branch,
+          year: mentor.bietProfile.year
+        } : undefined,
         demoVideos: mentor.demoVideos || [],
         projectFiles: mentor.projectFiles || [],
         credits: mentor.points

@@ -1,17 +1,19 @@
 require('dotenv').config();
-const { sendRVVerificationOTP } = require('../services/emailService');
+const { sendBIETVerificationOTP } = require('../services/emailService');
 
 const testData = {
-  userName: 'Test User',
-  rvEmail: 'test@biet.edu.in',
+  userName: 'Test BIET Student',
+  email: process.env.TEST_EMAIL || 'student@gmail.com',
+  usn: '4BD23CS001',
+  branch: 'Computer Science & Engineering',
   otp: '123456',
   expiryMinutes: 10
 };
 
-console.log('Testing RV verification OTP email...');
-console.log('Sending to:', testData.rvEmail);
+console.log('Testing BIET verification OTP email...');
+console.log('Sending to:', testData.email, 'for USN:', testData.usn);
 
-sendRVVerificationOTP(testData)
+sendBIETVerificationOTP(testData)
   .then(result => {
     if (result.success) {
       console.log('✅ Test email sent successfully');
