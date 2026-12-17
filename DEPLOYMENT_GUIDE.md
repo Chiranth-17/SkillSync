@@ -15,10 +15,14 @@ Because frontend, API, and Socket.IO share the same Render HTTPS origin, there a
 - Use a hosted MongoDB database such as Atlas. The current local database at
   `127.0.0.1` cannot be reached by Render. Do not upload local database contents
   or credentials to GitHub. Enter the hosted `MONGO_URI` privately in Render.
-- Render free web services block outbound SMTP on ports 25, 465 and 587.
-  Use the existing SendGrid API integration (`EMAIL_PROVIDER=sendgrid`), an
-  `EMAIL_API_KEY`, and a verified `EMAIL_FROM` sender. Local Gmail SMTP settings
-  will not work on the free tier. See https://render.com/docs/outbound-connections.
+- Email uses Nodemailer with an SMTP account on port 2525. The supplied
+  configuration targets SMTP2GO (`mail.smtp2go.com`), requires STARTTLS, and
+  needs `EMAIL_USER`, `EMAIL_PASS`, and a verified `EMAIL_FROM`. Use the SMTP
+  account's credentials, not your Gmail login or Gmail App Password.
+  Render free services block ports 25, 465 and 587, so Gmail SMTP cannot be
+  used directly on the free tier. SendGrid remains an optional HTTPS provider;
+  no SendGrid key is required for Nodemailer. References:
+  https://render.com/docs/outbound-connections and https://www.smtp2go.com/setup/.
 - Keep `COOKIE_SECURE=true` on Render. Do not copy local `.env` settings wholesale:
   they include local URLs and development cookie settings. Configure OAuth
   callbacks separately using the deployed HTTPS URL if enabling social sign-in.
@@ -45,6 +49,25 @@ URL is https://skillsync-biet.onrender.com. It deploys branch
 `codex/biet-render-deployment` automatically. The assigned URL is not evidence
 of a healthy deployment: missing `MONGO_URI` prevents its health check passing.
 
+## Additive demo data
+
+`npm run seed --prefix backend` inserts 7 categories, 35 skills, 10 demo mentor
+profiles, and 2 roadmaps into the configured database. It uses insert-only
+upserts: repeat runs do not duplicate data, change existing records, clear
+collections, reset accounts, or create verification records. Demo mentors
+are labelled in their names and biographies, use reserved `.invalid` email
+addresses, and have no password or login access.
+
+For the free Render service, set `SEED_DEMO_DATA=true` and deploy once. Startup
+seeds the configured Atlas database before passing readiness checks. Then set
+the flag to `false` without redeploying. `SMTP_PROBE_ON_START=true` optionally
+checks SMTP reachability and STARTTLS without authenticating or sending mail;
+it does not establish that credentials or sender verification work.
+
+The isolated MongoDB seed regression test can be enabled with
+`TEST_MONGO_URI=mongodb://127.0.0.1:27017` when running backend tests. It creates
+and removes its own uniquely named local test database.
+
 Compatible dependency fixes were applied to the lockfiles. The backend audit
 still flags major upgrades for Mongoose/MongoDB (critical), Cloudinary and its
 storage adapter (high), Nodemailer (high), and the ESLint dependency chain
@@ -59,7 +82,7 @@ demo as production ready. Do not apply `npm audit fix --force` blindly.
 3. Connect the `SkillSync` repository. Render reads `render.yaml` automatically.
 4. Fill in the prompted environment variables:
    - `MONGO_URI` — Your MongoDB Atlas connection string
-   - `EMAIL_API_KEY` — SendGrid API key (or switch `EMAIL_PROVIDER=nodemailer` and set `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`)
+   - `EMAIL_USER` and `EMAIL_PASS` — SMTP account credentials for the configured port-2525 provider
    - `EMAIL_FROM` — Verified sender email address (e.g., `noreply@yourdomain.com` or your Gmail if using Nodemailer)
 5. Click **Apply** and wait for the build & health check (`/api/health`) to turn green.
 
@@ -86,19 +109,19 @@ REFRESH_TOKEN_SECRET=<random-32+-char-secret>
 BIET_VERIFICATION_ENABLED=true
 BIET_OTP_EXPIRY_MINUTES=10
 
-# Email (SendGrid recommended on Render)
+# Email (Nodemailer with an SMTP provider that supports port 2525)
 EMAIL_ENABLED=true
-EMAIL_PROVIDER=sendgrid
-EMAIL_API_KEY=SG.xxxxxxxxxxxx
+EMAIL_PROVIDER=nodemailer
+EMAIL_HOST=mail.smtp2go.com
+EMAIL_PORT=2525
+EMAIL_SECURE=false
+EMAIL_REQUIRE_TLS=true
+EMAIL_USER=<smtp-account-username>
+EMAIL_PASS=<smtp-account-password>
 EMAIL_FROM=verified-sender@yourdomain.com
 
-# Or Nodemailer / Gmail SMTP:
-# EMAIL_PROVIDER=nodemailer
-# EMAIL_HOST=smtp.gmail.com
-# EMAIL_PORT=587
-# EMAIL_USER=your-email@gmail.com
-# EMAIL_PASS=your-16-char-app-password
-# EMAIL_FROM=your-email@gmail.com
+# Optional alternative: EMAIL_PROVIDER=sendgrid plus EMAIL_API_KEY.
+# Gmail on ports 465/587 needs a host/plan that allows those ports.
 
 # Optional Cloudinary (for avatars & demo videos)
 CLOUDINARY_CLOUD_NAME=xxx
@@ -114,7 +137,8 @@ GITHUB_CLIENT_SECRET=xxx
 GITHUB_CALLBACK_URL=https://<your-service>.onrender.com/api/oauth/github/callback
 ```
 
-> **Note:** On MongoDB Atlas, make sure **Network Access** allows `0.0.0.0/0` (Render uses dynamic outbound IPs).
+> **Note:** Add your service's outbound IP ranges from Render's **Connect** menu
+> to the Atlas IP access list. Preserve existing entries needed by other clients.
 
 ---
 

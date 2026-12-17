@@ -1,0 +1,1031 @@
+{
+  "categories": [
+    {
+      "key": "development",
+      "title": "Development",
+      "description": "Software engineering and coding"
+    },
+    {
+      "key": "design",
+      "title": "Design",
+      "description": "UI/UX, Graphic Design, and Art"
+    },
+    {
+      "key": "business",
+      "title": "Business",
+      "description": "Product Management, Marketing, and Strategy"
+    },
+    {
+      "key": "data",
+      "title": "Data Science",
+      "description": "AI, ML, and Data Analysis"
+    },
+    {
+      "key": "music",
+      "title": "Music",
+      "description": "Instruments, production, and theory"
+    },
+    {
+      "key": "language",
+      "title": "Languages",
+      "description": "Learning new languages and communication"
+    },
+    {
+      "key": "photography",
+      "title": "Photography",
+      "description": "Capturing moments and visual storytelling"
+    }
+  ],
+  "skills": [
+    {
+      "name": "React.js",
+      "slug": "react-js",
+      "category": "development",
+      "description": "A JavaScript library for building user interfaces",
+      "tags": [
+        "frontend",
+        "js",
+        "web"
+      ],
+      "popularity": 95
+    },
+    {
+      "name": "Node.js",
+      "slug": "node-js",
+      "category": "development",
+      "description": "JavaScript runtime built on Chrome's V8 JavaScript engine",
+      "tags": [
+        "backend",
+        "js",
+        "api"
+      ],
+      "popularity": 90
+    },
+    {
+      "name": "Python",
+      "slug": "python",
+      "category": "development",
+      "description": "Versatile programming language for web, data, and automation",
+      "tags": [
+        "backend",
+        "data",
+        "scripting"
+      ],
+      "popularity": 98
+    },
+    {
+      "name": "TypeScript",
+      "slug": "typescript",
+      "category": "development",
+      "description": "Typed superset of JavaScript that compiles to plain JavaScript",
+      "tags": [
+        "frontend",
+        "backend",
+        "types"
+      ],
+      "popularity": 88
+    },
+    {
+      "name": "Go",
+      "slug": "go",
+      "category": "development",
+      "description": "Open source programming language supported by Google",
+      "tags": [
+        "backend",
+        "systems",
+        "fast"
+      ],
+      "popularity": 75
+    },
+    {
+      "name": "Rust",
+      "slug": "rust",
+      "category": "development",
+      "description": "Language empowering everyone to build reliable and efficient software",
+      "tags": [
+        "systems",
+        "fast",
+        "safety"
+      ],
+      "popularity": 82
+    },
+    {
+      "name": "Docker",
+      "slug": "docker",
+      "category": "development",
+      "description": "Platform for developing, shipping, and running applications",
+      "tags": [
+        "devops",
+        "containers"
+      ],
+      "popularity": 85
+    },
+    {
+      "name": "GraphQL",
+      "slug": "graphql",
+      "category": "development",
+      "description": "Query language for APIs and runtime for fulfilling those queries",
+      "tags": [
+        "api",
+        "data"
+      ],
+      "popularity": 78
+    },
+    {
+      "name": "UI Design",
+      "slug": "ui-design",
+      "category": "design",
+      "description": "Designing user interfaces for software and machines",
+      "tags": [
+        "interface",
+        "visual",
+        "web"
+      ],
+      "popularity": 92
+    },
+    {
+      "name": "UX Design",
+      "slug": "ux-design",
+      "category": "design",
+      "description": "Enhancing user satisfaction by improving usability and accessibility",
+      "tags": [
+        "research",
+        "usability",
+        "wireframing"
+      ],
+      "popularity": 94
+    },
+    {
+      "name": "Figma",
+      "slug": "figma",
+      "category": "design",
+      "description": "Collaborative interface design tool",
+      "tags": [
+        "tool",
+        "prototyping",
+        "vector"
+      ],
+      "popularity": 96
+    },
+    {
+      "name": "Adobe Photoshop",
+      "slug": "adobe-photoshop",
+      "category": "design",
+      "description": "Raster graphics editor for image manipulation",
+      "tags": [
+        "photo",
+        "editing",
+        "graphics"
+      ],
+      "popularity": 80
+    },
+    {
+      "name": "Blender",
+      "slug": "blender",
+      "category": "design",
+      "description": "Open source 3D creation suite",
+      "tags": [
+        "3d",
+        "modeling",
+        "animation"
+      ],
+      "popularity": 85
+    },
+    {
+      "name": "Motion Graphics",
+      "slug": "motion-graphics",
+      "category": "design",
+      "description": "Pieces of animation or digital footage which create the illusion of motion",
+      "tags": [
+        "animation",
+        "video",
+        "effects"
+      ],
+      "popularity": 70
+    },
+    {
+      "name": "Product Management",
+      "slug": "product-management",
+      "category": "business",
+      "description": "Planning, forecasting, and production, or marketing of a product",
+      "tags": [
+        "strategy",
+        "roadmap",
+        "agile"
+      ],
+      "popularity": 88
+    },
+    {
+      "name": "Digital Marketing",
+      "slug": "digital-marketing",
+      "category": "business",
+      "description": "Marketing of products or services using digital technologies",
+      "tags": [
+        "seo",
+        "social",
+        "ads"
+      ],
+      "popularity": 84
+    },
+    {
+      "name": "Public Speaking",
+      "slug": "public-speaking",
+      "category": "business",
+      "description": "Performing a speech to a live audience",
+      "tags": [
+        "communication",
+        "leadership",
+        "presentation"
+      ],
+      "popularity": 75
+    },
+    {
+      "name": "Project Management",
+      "slug": "project-management",
+      "category": "business",
+      "description": "Initiating, planning, executing, controlling, and closing the work of a team",
+      "tags": [
+        "agile",
+        "scrum",
+        "planning"
+      ],
+      "popularity": 82
+    },
+    {
+      "name": "Financial Analysis",
+      "slug": "financial-analysis",
+      "category": "business",
+      "description": "Assessment of the viability, stability, and profitability of a business",
+      "tags": [
+        "finance",
+        "excel",
+        "money"
+      ],
+      "popularity": 70
+    },
+    {
+      "name": "Data Analysis",
+      "slug": "data-analysis",
+      "category": "data",
+      "description": "Inspecting, cleansing, transforming, and modeling data",
+      "tags": [
+        "statistics",
+        "excel",
+        "sql"
+      ],
+      "popularity": 90
+    },
+    {
+      "name": "Machine Learning",
+      "slug": "machine-learning",
+      "category": "data",
+      "description": "Study of computer algorithms that improve automatically through experience",
+      "tags": [
+        "ai",
+        "python",
+        "algorithms"
+      ],
+      "popularity": 95
+    },
+    {
+      "name": "SQL",
+      "slug": "sql",
+      "category": "data",
+      "description": "Domain-specific language used in programming and managing data held in a RDBMS",
+      "tags": [
+        "database",
+        "query",
+        "backend"
+      ],
+      "popularity": 92
+    },
+    {
+      "name": "Power BI",
+      "slug": "power-bi",
+      "category": "data",
+      "description": "Business analytics service by Microsoft",
+      "tags": [
+        "visualization",
+        "analytics",
+        "microsoft"
+      ],
+      "popularity": 78
+    },
+    {
+      "name": "Guitar",
+      "slug": "guitar",
+      "category": "music",
+      "description": "Learn to play acoustic or electric guitar",
+      "tags": [
+        "instrument",
+        "strings",
+        "performance"
+      ],
+      "popularity": 85
+    },
+    {
+      "name": "Piano",
+      "slug": "piano",
+      "category": "music",
+      "description": "Learn music theory and piano performance",
+      "tags": [
+        "instrument",
+        "keyboard",
+        "theory"
+      ],
+      "popularity": 80
+    },
+    {
+      "name": "Music Production",
+      "slug": "music-production",
+      "category": "music",
+      "description": "Process of creating, capturing, manipulating, and preserving music",
+      "tags": [
+        "audio",
+        "mixing",
+        "mastering"
+      ],
+      "popularity": 72
+    },
+    {
+      "name": "Spanish",
+      "slug": "spanish",
+      "category": "language",
+      "description": "Learn to speak and write Spanish fluently",
+      "tags": [
+        "speaking",
+        "writing",
+        "communication"
+      ],
+      "popularity": 88
+    },
+    {
+      "name": "French",
+      "slug": "french",
+      "category": "language",
+      "description": "Learn to speak and write French fluently",
+      "tags": [
+        "speaking",
+        "writing",
+        "communication"
+      ],
+      "popularity": 82
+    },
+    {
+      "name": "Mandarin",
+      "slug": "mandarin",
+      "category": "language",
+      "description": "Learn the most spoken language in the world",
+      "tags": [
+        "speaking",
+        "writing",
+        "chinese"
+      ],
+      "popularity": 75
+    },
+    {
+      "name": "Photography",
+      "slug": "photography",
+      "category": "photography",
+      "description": "Art, application, and practice of creating durable images",
+      "tags": [
+        "camera",
+        "visual",
+        "art"
+      ],
+      "popularity": 85
+    },
+    {
+      "name": "Photo Editing",
+      "slug": "photo-editing",
+      "category": "photography",
+      "description": "Post-processing digital images",
+      "tags": [
+        "lightroom",
+        "retouching",
+        "color"
+      ],
+      "popularity": 80
+    },
+    {
+      "name": "C++",
+      "slug": "cpp",
+      "category": "development",
+      "description": "C++ programming and problem solving",
+      "tags": [
+        "cpp",
+        "programming"
+      ],
+      "popularity": 85
+    },
+    {
+      "name": "C",
+      "slug": "c-language",
+      "category": "development",
+      "description": "C programming and embedded systems",
+      "tags": [
+        "c",
+        "embedded"
+      ],
+      "popularity": 80
+    },
+    {
+      "name": "Data Structures",
+      "slug": "data-structures",
+      "category": "development",
+      "description": "Core data structures and algorithms",
+      "tags": [
+        "algorithms",
+        "programming"
+      ],
+      "popularity": 90
+    },
+    {
+      "name": "English Conversation",
+      "slug": "english-conversation",
+      "category": "language",
+      "description": "Build confidence in spoken English",
+      "tags": [
+        "english",
+        "communication"
+      ],
+      "popularity": 75
+    }
+  ],
+  "mentors": [
+    {
+      "name": "Demo: Aarav Sharma",
+      "email": "aarav-sharma@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. 3rd Year CS Undergrad at IIT Bombay. Competitive programmer and algorithm enthusiast. I love solving hard problems and teaching DSA.",
+      "title": "Demo mentor - CS Student @ IIT Bombay",
+      "location": "Mumbai, India",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Aarav",
+      "teaches": [
+        {
+          "name": "C++",
+          "level": "expert"
+        },
+        {
+          "name": "Python",
+          "level": "advanced"
+        },
+        {
+          "name": "Data Structures",
+          "level": "expert"
+        }
+      ],
+      "learns": [
+        {
+          "name": "Music Production",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 3
+    },
+    {
+      "name": "Demo: Chloe Dubois",
+      "email": "chloe-dubois@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Literature student with a passion for languages. Native French speaker, offering conversation practice and grammar lessons.",
+      "title": "Demo mentor - Literature Major",
+      "location": "Paris, France",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Chloe",
+      "teaches": [
+        {
+          "name": "French",
+          "level": "expert"
+        }
+      ],
+      "learns": [
+        {
+          "name": "Photography",
+          "level": "intermediate"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 4
+    },
+    {
+      "name": "Demo: Rohan Gupta",
+      "email": "rohan-gupta@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Final year ECE student at BIET Davangere. I build robots and write embedded C code. Also a huge guitar nerd.",
+      "title": "Demo mentor - ECE Student & Guitarist",
+      "location": "Davangere, India",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Rohan",
+      "teaches": [
+        {
+          "name": "Guitar",
+          "level": "intermediate"
+        },
+        {
+          "name": "C",
+          "level": "advanced"
+        }
+      ],
+      "learns": [
+        {
+          "name": "Rust",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 2
+    },
+    {
+      "name": "Demo: Emily Zhang",
+      "email": "emily-zhang@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Music Production major at Berklee. I can help you mix your first track or understand music theory.",
+      "title": "Demo mentor - Music Student",
+      "location": "Boston, USA",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Emily",
+      "teaches": [
+        {
+          "name": "Music Production",
+          "level": "expert"
+        },
+        {
+          "name": "Piano",
+          "level": "advanced"
+        }
+      ],
+      "learns": [
+        {
+          "name": "Digital Marketing",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 5
+    },
+    {
+      "name": "Demo: Liam O'Connor",
+      "email": "liam-o-connor@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Photography enthusiast and History student. I capture street life and landscapes. Let's talk about composition.",
+      "title": "Demo mentor - Photographer",
+      "location": "Dublin, Ireland",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Liam",
+      "teaches": [
+        {
+          "name": "Photography",
+          "level": "advanced"
+        },
+        {
+          "name": "Photo Editing",
+          "level": "intermediate"
+        }
+      ],
+      "learns": [
+        {
+          "name": "Spanish",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 3
+    },
+    {
+      "name": "Demo: Yuki Tanaka",
+      "email": "yuki-tanaka@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Masters student in AI. Specializing in NLP and large language models. I can help with Python and ML math.",
+      "title": "Demo mentor - AI Researcher",
+      "location": "Tokyo, Japan",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Yuki",
+      "teaches": [
+        {
+          "name": "Machine Learning",
+          "level": "advanced"
+        },
+        {
+          "name": "Python",
+          "level": "expert"
+        }
+      ],
+      "learns": [
+        {
+          "name": "English Conversation",
+          "level": "intermediate"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 6
+    },
+    {
+      "name": "Demo: Sofia Rossi",
+      "email": "sofia-rossi@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Design student at Politecnico di Milano. I love minimal UI and accessible design. Figma wizard.",
+      "title": "Demo mentor - Design Student",
+      "location": "Milan, Italy",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Sofia",
+      "teaches": [
+        {
+          "name": "UI Design",
+          "level": "advanced"
+        },
+        {
+          "name": "Figma",
+          "level": "expert"
+        }
+      ],
+      "learns": [
+        {
+          "name": "React.js",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 2
+    },
+    {
+      "name": "Demo: James Wilson",
+      "email": "james-wilson@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Economics undergrad at Oxford. I can help with financial analysis, Excel, and macroeconomics.",
+      "title": "Demo mentor - Economics Student",
+      "location": "Oxford, UK",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=James",
+      "teaches": [
+        {
+          "name": "Financial Analysis",
+          "level": "advanced"
+        }
+      ],
+      "learns": [
+        {
+          "name": "Python",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 1
+    },
+    {
+      "name": "Demo: Mei Lin",
+      "email": "mei-lin@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Business Analytics student at NUS. I combine data skills with business strategy. Avid traveler.",
+      "title": "Demo mentor - Business Analytics Student",
+      "location": "Singapore",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Mei",
+      "teaches": [
+        {
+          "name": "Data Analysis",
+          "level": "advanced"
+        },
+        {
+          "name": "Power BI",
+          "level": "intermediate"
+        },
+        {
+          "name": "Mandarin",
+          "level": "expert"
+        }
+      ],
+      "learns": [
+        {
+          "name": "UX Design",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 5
+    },
+    {
+      "name": "Demo: Carlos Mendez",
+      "email": "carlos-mendez@demo.skillsync.invalid",
+      "bio": "Demo profile for exploring SkillSync. Computer Engineering student. I love open source and Linux. Maintainer of a few small libraries.",
+      "title": "Demo mentor - Eng Student & OSS Contributor",
+      "location": "Mexico City, Mexico",
+      "avatarUrl": "https://api.dicebear.com/7.x/avataaars/svg?seed=Carlos",
+      "teaches": [
+        {
+          "name": "Go",
+          "level": "intermediate"
+        },
+        {
+          "name": "Docker",
+          "level": "advanced"
+        }
+      ],
+      "learns": [
+        {
+          "name": "Guitar",
+          "level": "beginner"
+        }
+      ],
+      "isMentor": true,
+      "isVerified": false,
+      "rating": 0,
+      "reviewsCount": 0,
+      "points": 100,
+      "level": "Novice",
+      "yearsOfExperience": 3
+    }
+  ],
+  "roadmaps": [
+    {
+      "title": "Full Stack Web Development",
+      "slug": "full-stack",
+      "description": "Master both frontend and backend technologies to build complete web applications.",
+      "nodes": [
+        {
+          "id": "web-dev",
+          "position": {
+            "x": 250,
+            "y": 0
+          },
+          "data": {
+            "label": "Web Development Basics"
+          },
+          "type": "input"
+        },
+        {
+          "id": "html",
+          "position": {
+            "x": 100,
+            "y": 100
+          },
+          "data": {
+            "label": "HTML5"
+          }
+        },
+        {
+          "id": "css",
+          "position": {
+            "x": 100,
+            "y": 200
+          },
+          "data": {
+            "label": "CSS3"
+          }
+        },
+        {
+          "id": "js",
+          "position": {
+            "x": 100,
+            "y": 300
+          },
+          "data": {
+            "label": "JavaScript"
+          }
+        },
+        {
+          "id": "react",
+          "position": {
+            "x": 100,
+            "y": 400
+          },
+          "data": {
+            "label": "React.js"
+          }
+        },
+        {
+          "id": "nodejs",
+          "position": {
+            "x": 400,
+            "y": 100
+          },
+          "data": {
+            "label": "Node.js"
+          }
+        },
+        {
+          "id": "express",
+          "position": {
+            "x": 400,
+            "y": 200
+          },
+          "data": {
+            "label": "Express.js"
+          }
+        },
+        {
+          "id": "mongodb",
+          "position": {
+            "x": 400,
+            "y": 300
+          },
+          "data": {
+            "label": "MongoDB"
+          }
+        },
+        {
+          "id": "deployment",
+          "position": {
+            "x": 250,
+            "y": 500
+          },
+          "data": {
+            "label": "Deployment"
+          },
+          "type": "output"
+        }
+      ],
+      "edges": [
+        {
+          "id": "e1-1",
+          "source": "web-dev",
+          "target": "html"
+        },
+        {
+          "id": "e1-2",
+          "source": "web-dev",
+          "target": "nodejs"
+        },
+        {
+          "id": "e2-1",
+          "source": "html",
+          "target": "css"
+        },
+        {
+          "id": "e2-2",
+          "source": "css",
+          "target": "js"
+        },
+        {
+          "id": "e2-3",
+          "source": "js",
+          "target": "react"
+        },
+        {
+          "id": "e3-1",
+          "source": "nodejs",
+          "target": "express"
+        },
+        {
+          "id": "e3-2",
+          "source": "express",
+          "target": "mongodb"
+        },
+        {
+          "id": "e4-1",
+          "source": "react",
+          "target": "deployment"
+        },
+        {
+          "id": "e4-2",
+          "source": "mongodb",
+          "target": "deployment"
+        }
+      ]
+    },
+    {
+      "title": "Data Science",
+      "slug": "data-science",
+      "description": "Learn to analyze data, build ML models, and visualize insights.",
+      "nodes": [
+        {
+          "id": "ds-basics",
+          "position": {
+            "x": 250,
+            "y": 0
+          },
+          "data": {
+            "label": "Data Science Basics"
+          },
+          "type": "input"
+        },
+        {
+          "id": "python",
+          "position": {
+            "x": 250,
+            "y": 100
+          },
+          "data": {
+            "label": "Python"
+          }
+        },
+        {
+          "id": "pandas",
+          "position": {
+            "x": 150,
+            "y": 200
+          },
+          "data": {
+            "label": "Pandas"
+          }
+        },
+        {
+          "id": "numpy",
+          "position": {
+            "x": 350,
+            "y": 200
+          },
+          "data": {
+            "label": "NumPy"
+          }
+        },
+        {
+          "id": "matplotlib",
+          "position": {
+            "x": 250,
+            "y": 300
+          },
+          "data": {
+            "label": "Matplotlib"
+          }
+        },
+        {
+          "id": "sklearn",
+          "position": {
+            "x": 250,
+            "y": 400
+          },
+          "data": {
+            "label": "Scikit-Learn"
+          }
+        },
+        {
+          "id": "dl",
+          "position": {
+            "x": 250,
+            "y": 500
+          },
+          "data": {
+            "label": "Deep Learning (PyTorch)"
+          },
+          "type": "output"
+        }
+      ],
+      "edges": [
+        {
+          "id": "ds-1",
+          "source": "ds-basics",
+          "target": "python"
+        },
+        {
+          "id": "ds-2",
+          "source": "python",
+          "target": "pandas"
+        },
+        {
+          "id": "ds-3",
+          "source": "python",
+          "target": "numpy"
+        },
+        {
+          "id": "ds-4",
+          "source": "pandas",
+          "target": "matplotlib"
+        },
+        {
+          "id": "ds-5",
+          "source": "numpy",
+          "target": "matplotlib"
+        },
+        {
+          "id": "ds-6",
+          "source": "matplotlib",
+          "target": "sklearn"
+        },
+        {
+          "id": "ds-7",
+          "source": "sklearn",
+          "target": "dl"
+        }
+      ]
+    }
+  ]
+}

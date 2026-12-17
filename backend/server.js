@@ -40,8 +40,21 @@ app.set('trust proxy', 1);
 // ----------------------------------------------
 // CONNECT TO DATABASE
 // ----------------------------------------------
-connectDB(process.env.MONGO_URI).catch((err) => {
-  console.error('MongoDB Connection Error:', err.message);
+let initializationComplete = false;
+connectDB(process.env.MONGO_URI).then(async () => {
+  if (process.env.SEED_DEMO_DATA === 'true') {
+    await require('./services/seedData').seedDatabase();
+  }
+  if (process.env.SMTP_PROBE_ON_START === 'true') {
+    // This checks the TCP/STARTTLS connection only. It sends no email and
+    // does not claim that SMTP credentials or sender verification are valid.
+    const result = await require('./services/emailProviders/nodemailerProvider')
+      .verifyConnection({ authenticate: false });
+    console.log('SMTP connection probe:', JSON.stringify(result));
+  }
+  initializationComplete = true;
+}).catch((err) => {
+  console.error('Database initialization error:', err.message);
   console.error('⚠️ Backend running without database - some features unavailable');
   console.warn('Frontend will work but database features disabled');
 });
@@ -76,8 +89,9 @@ app.use(passport.initialize());
 // ----------------------------------------------
 app.get('/api/health', (req, res) => {
   const databaseConnected = mongoose.connection.readyState === 1;
-  res.status(databaseConnected ? 200 : 503).json({
-    status: databaseConnected ? 'ok' : 'unavailable',
+  const ready = databaseConnected && initializationComplete;
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'ok' : 'unavailable',
     service: 'SkillSwap API',
     database: databaseConnected ? 'connected' : 'disconnected'
   });

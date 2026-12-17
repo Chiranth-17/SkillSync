@@ -2,17 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 function getEmailProvider() {
-  let provider = process.env.EMAIL_PROVIDER;
-
-  if (!provider) {
-    if (process.env.EMAIL_API_KEY || process.env.SENDGRID_API_KEY) {
-      provider = 'sendgrid';
-    } else if (process.env.EMAIL_USER || process.env.SMTP_USER) {
-      provider = 'nodemailer';
-    } else {
-      provider = 'sendgrid';
-    }
-  }
+  const provider = process.env.EMAIL_PROVIDER || 'nodemailer';
 
   if (provider === 'sendgrid') {
     return require('./emailProviders/sendgridProvider');
