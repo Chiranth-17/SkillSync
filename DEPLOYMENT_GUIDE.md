@@ -39,6 +39,18 @@ Before calling the public deployment complete, check the homepage and a direct
 SPA route, `/api/health`, signup/login, the BIET profile section, real OTP
 delivery with the configured sender, and authenticated chat.
 
+The deployment service created for this checkout is
+https://dashboard.render.com/web/srv-dchn5puq1p3s73d5f2s0 and its assigned public
+URL is https://skillsync-biet.onrender.com. It deploys branch
+`codex/biet-render-deployment` automatically. The assigned URL is not evidence
+of a healthy deployment: missing `MONGO_URI` prevents its health check passing.
+
+Compatible dependency fixes were applied to the lockfiles. The backend audit
+still flags major upgrades for Mongoose/MongoDB (critical), Cloudinary and its
+storage adapter (high), Nodemailer (high), and the ESLint dependency chain
+(moderate). These need a separate compatibility review before treating this
+demo as production ready. Do not apply `npm audit fix --force` blindly.
+
 ---
 
 ## Option 1: Deploy via Render Blueprint (`render.yaml`) (Recommended)
